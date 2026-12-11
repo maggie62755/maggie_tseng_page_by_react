@@ -39,3 +39,11 @@ const projectsList: ProjectBase[] = Object.values(projectModulesRaw)
 
 // 匯出所有專案陣列（自動分配 id）
 export const projectsData: Project[] = assignIds(projectsList);
+
+const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2026/07-Present" → "Jul 2026 – Present" */
+export const formatProjectDate = (date: string) =>
+  date.replace(/(\d{4})\/(0[1-9]|1[0-2])/g, (_, year, month) =>
+    `${monthLabels[Number(month) - 1]} ${year}`
+  ).replace(/-/g, ' – ');

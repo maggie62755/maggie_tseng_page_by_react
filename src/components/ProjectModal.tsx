@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Modal from './Modal';
-import './ProjectModal.css';
-import type { Project } from '../data/project-index';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
-
+import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
+import './ProjectModal.css';
+import { useDialogFocus } from '../hooks/useDialogFocus';
+import { formatProjectDate, type Project } from '../data/project-index';
+import { langOf } from '../data/sections';
 
 interface ProjectModalProps {
   project: Project | null;
@@ -14,99 +14,154 @@ interface ProjectModalProps {
   onClose: () => void;
 }
 
-const ProjectModal: React.FC<ProjectModalProps> = ({ project, isOpen, onClose }) => {
-  const [lightboxImage, setLightboxImage] = useState<{ src: string; alt: string } | null>(null);
+type Lightbox = { src: string; alt: string } | null;
 
+/** A real link, not an empty or "#" placeholder from the front matter */
+const isRealLink = (href?: string) => Boolean(href && href !== '#');
+
+/**
+ * The project's detail view: a full-page article.
+ * The header comes from the .md front matter and the body is the .md text as written,
+ * so a new project only needs a new .md file.
+ */
+const ProjectModal: React.FC<ProjectModalProps> = ({ project, isOpen, onClose }) => {
+  const titleId = useId();
+  const [lightbox, setLightbox] = useState<Lightbox>(null);
+  const open = isOpen && Boolean(project);
+  const pageRef = useDialogFocus(open && !lightbox, onClose);
+  const lightboxRef = useDialogFocus(Boolean(lightbox), () => setLightbox(null));
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && lightboxImage) {
-        setLightboxImage(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [lightboxImage]);
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
 
-  if (!project) return null;
+  // Each project starts at its top
+  useEffect(() => { pageRef.current?.scrollTo(0, 0); }, [project, pageRef]);
+
+  if (!open || !project) return null;
+
+  const zoomProps = (src: string, alt: string) => ({
+    role: 'button',
+    tabIndex: 0,
+    'aria-label': `Enlarge image: ${alt || project.title}`,
+    onClick: () => setLightbox({ src, alt }),
+    onKeyDown: (event: React.KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        setLightbox({ src, alt });
+      }
+    },
+  });
+
+  // An image's alt text doubles as its caption: ![caption](path)
+  const markdownComponents: Components = {
+    img: ({ src, alt = '' }) => (
+      <span className="md-figure">
+        <img src={src} alt={alt} loading="lazy" className="zoomable-image" {...zoomProps(src ?? '', alt)} />
+        {alt && <span className="md-caption" aria-hidden="true">{alt}</span>}
+      </span>
+    ),
+    a: ({ href, children }) => (
+      <a href={href} target={href?.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">
+        {children}
+      </a>
+    ),
+    table: ({ children }) => (
+      <div className="md-table"><table>{children}</table></div>
+    ),
+  };
+
+  const inProgress = project.status.toLowerCase() === 'in progress';
+  const links = [
+    isRealLink(project.link) && { href: project.link, kicker: 'See it live', label: 'View project' },
+    isRealLink(project.sourceCode) && { href: project.sourceCode!, kicker: 'Read the code', label: 'Source code' },
+  ].filter(Boolean) as { href: string; kicker: string; label: string }[];
 
   return createPortal(
     <>
-      <Modal
-        isOpen={isOpen}
-        onClose={onClose}
-        title={project.title}
+      <div
+        ref={pageRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-hidden={lightbox ? true : undefined}
+        tabIndex={-1}
+        className="project-page"
       >
-        <img 
-          src={project.image} 
-          alt={project.title}
-          className="modal-project-image zoomable-image"
-          onClick={() => setLightboxImage({ src: project.image, alt: project.title })}
-          onError={(e) => {
-            e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNzExIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDcxMSA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI3MTEiIGhlaWdodD0iNDAwIiBmaWxsPSIjRjNGM0YzIi8+CjxyZWN0IHg9IjMwNSIgeT0iMTc1IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjUwIiByeD0iNSIgZmlsbD0iIzQyODFBNCIvPgo8dGV4dCB4PSIzNTUiIHk9IjIwNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SW1hZ2U8L3RleHQ+Cjwvc3ZnPgo=';
-          }}
-        />
-        
-        <div className="modal-project-meta">
-          <div className="modal-meta-item">
-            <span className="modal-meta-label">Status</span>
-            <span className={`modal-meta-value status-badge ${project.status.toLowerCase().replace(' ', '-')}`}>
-              {project.status}
-            </span>
-          </div>
-          <div className="modal-meta-item">
-            <span className="modal-meta-label">Technologies</span>
-            <div className="modal-technologies">
-              {project.technologies.map((tech, index) => (
-                <span key={index} className="modal-tech-tag">{tech}</span>
-              ))}
-            </div>
-          </div>
+        <div className="project-page__bar">
+          <button type="button" className="project-page__back" onClick={onClose}>
+            <span aria-hidden="true">←</span> All projects
+          </button>
+          <button type="button" className="project-page__close" onClick={onClose} aria-label="Close project">
+            ×
+          </button>
         </div>
 
-        <div className="modal-description">
-          {project.content ? (
-            <ReactMarkdown 
-              remarkPlugins={[remarkGfm]}
-              components={{
-                img: ({node, ...props}) => (
-                  <img 
-                    {...props} 
-                    className="zoomable-image" 
-                    onClick={() => {
-                      if (props.src) {
-                        setLightboxImage({ src: props.src, alt: props.alt || '' });
-                      }
-                    }} 
-                  />
-                )
-              }}
-            >
-              {project.content}
+        <article className="project-article">
+          <header className="project-article__intro">
+            <p className="project-article__meta">
+              {project.date && <span>{formatProjectDate(project.date)}</span>}
+              {project.date && <span className="sep" aria-hidden="true">·</span>}
+              <span className={inProgress ? 'is-live' : undefined}>{project.status}</span>
+            </p>
+            <h1 id={titleId} className="project-article__title" lang={langOf(project.title)}>
+              {project.title}
+              <svg className="project-article__line" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M3 9 C 70 3, 140 13, 210 7 S 280 8, 297 8" />
+              </svg>
+            </h1>
+            <p className="project-article__stack">
+              <strong>Built with</strong> {project.technologies.join(' · ')}
+            </p>
+          </header>
+
+          <img
+            src={project.image}
+            alt={project.title}
+            className="project-article__hero zoomable-image"
+            {...zoomProps(project.image, project.title)}
+          />
+
+          <div className="md-body" lang={langOf(project.content || project.description)}>
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+              {project.content || project.description}
             </ReactMarkdown>
-          ) : (
-            <p className="modal-paragraph">{project.description}</p>
-          )}
-        </div>
+          </div>
 
-        <div className="modal-actions">
-          {project.link && (
-            <a href={project.link} target="_blank" rel="noopener noreferrer" className="modal-action-button primary">
-              View Project
-            </a>
+          {links.length > 0 && (
+            <footer className="project-article__links">
+              {links.map(({ href, kicker, label }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="project-link">
+                  <span className="project-link__kicker">{kicker}</span>
+                  <span className="project-link__label">
+                    {label}
+                    <span className="project-link__arrow" aria-hidden="true">↗</span>
+                    <svg className="project-link__line" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M3 9 C 70 3, 140 13, 210 7 S 280 8, 297 8" />
+                    </svg>
+                  </span>
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              ))}
+            </footer>
           )}
-          {project.sourceCode && (
-            <a href={project.sourceCode} target="_blank" rel="noopener noreferrer" className="modal-action-button secondary">
-              Source Code
-            </a>
-          )}
-        </div>
-      </Modal>
+        </article>
+      </div>
 
-      {/* Image Lightbox Overlay */}
-      {lightboxImage && (
-        <div className="lightbox-overlay" onClick={() => setLightboxImage(null)}>
-          <button className="lightbox-close" onClick={() => setLightboxImage(null)}>
+      {lightbox && (
+        <div
+          ref={lightboxRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image preview"
+          tabIndex={-1}
+          className="lightbox-overlay"
+          onClick={() => setLightbox(null)}
+        >
+          <button aria-label="Close image preview" className="lightbox-close" onClick={() => setLightbox(null)}>
             &times;
           </button>
           <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
@@ -121,25 +176,17 @@ const ProjectModal: React.FC<ProjectModalProps> = ({ project, isOpen, onClose })
               {({ zoomIn, zoomOut, resetTransform }) => (
                 <>
                   <div className="lightbox-controls">
-                    <button className="zoom-btn" onClick={() => zoomIn()}>+</button>
-                    <button className="zoom-btn" onClick={() => zoomOut()}>-</button>
-                    <button className="zoom-btn" onClick={() => resetTransform()}>⟲</button>
+                    <button className="zoom-btn" aria-label="Zoom in" onClick={() => zoomIn()}>+</button>
+                    <button className="zoom-btn" aria-label="Zoom out" onClick={() => zoomOut()}>-</button>
+                    <button className="zoom-btn" aria-label="Reset zoom" onClick={() => resetTransform()}>⟲</button>
                   </div>
                   <TransformComponent wrapperClass="lightbox-transform-wrapper">
-                    <img 
-                      src={lightboxImage.src} 
-                      alt={lightboxImage.alt} 
-                      className="lightbox-image"
-                      style={{ cursor: 'grab' }}
-                      onMouseDown={(e) => e.currentTarget.style.cursor = 'grabbing'}
-                      onMouseUp={(e) => e.currentTarget.style.cursor = 'grab'}
-                      onMouseLeave={(e) => e.currentTarget.style.cursor = 'grab'}
-                    />
+                    <img src={lightbox.src} alt={lightbox.alt} className="lightbox-image" />
                   </TransformComponent>
                 </>
               )}
             </TransformWrapper>
-            {lightboxImage.alt && <p className="lightbox-caption">{lightboxImage.alt}</p>}
+            {lightbox.alt && <p className="lightbox-caption">{lightbox.alt}</p>}
           </div>
         </div>
       )}

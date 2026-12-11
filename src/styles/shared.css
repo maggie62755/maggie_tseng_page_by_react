@@ -1,89 +1,99 @@
 /* ========================================
-   Shared Page Styles
+   Shared section layout
+   Every section uses the same container, so all content shares one left and right edge.
    ======================================== */
 
-/* Common Container */
 .page-container {
-  max-width: 1200px;
+  width: 100%;
+  max-width: calc(var(--wrap) + var(--gut) * 2);
   margin: 0 auto;
-  padding: 2rem 2rem 4rem;
-  min-height: auto;
+  padding-inline: var(--gut);
 }
 
-/* Common Header */
-.page-header {
+.section-block {
+  padding-block: var(--pad-y);
+  /* A jump lands on the section's heading, 24px under the nav: the space above
+     a section reads as the end of the one before, not the start of this one */
+  scroll-margin-top: calc(24px - var(--pad-y));
+}
+
+.section-block + .section-block {
+  border-top: 1px solid var(--line);
+}
+
+/* Section header: one word, the same as its nav link, underlined by hand,
+   centred so it never lines up under the signature at the top left */
+.section-head {
+  margin-bottom: 48px;
   text-align: center;
-  margin-bottom: 3rem;
+}
+
+.section-head h2 {
+  font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.05;
+}
+
+.section-title {
   position: relative;
-}
-
-.page-header h1 {
-  font-size: clamp(2.2rem, 6vw, 3.5rem);
-  margin-bottom: 0.6rem;
-  font-weight: 800;
-  color: var(--heading-color);
-  background: linear-gradient(135deg, #1E293B 20%, var(--accent-color-1) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
   display: inline-block;
-  letter-spacing: -0.01em;
-  filter: drop-shadow(0 2px 8px rgba(224, 122, 95, 0.12));
 }
 
-.page-header p {
-  font-size: 1.1rem;
-  color: var(--text-color);
-  margin: 0 auto;
-  opacity: 0.9;
-  line-height: 1.6;
-  max-width: 600px;
+.section-title__line {
+  position: absolute;
+  left: -2%;
+  bottom: -12px;
+  width: 104%;
+  height: 14px;
+  overflow: visible;
+}
+
+.section-title__line path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  /* drawn like the home page's underline: a dash a little longer than the path */
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  transition: stroke-dashoffset 900ms var(--ease-enter) 150ms;
+}
+
+.section-head h2.is-drawn .section-title__line path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-title__line path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .section-head {
+    margin-bottom: 36px;
+  }
+}
+
+/* Tags: one look for every tag on the page */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
   font-weight: 500;
+  line-height: 1.4;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .page-container {
-    padding: 1.5rem 1.25rem 6rem;
-    min-height: auto;
-  }
-
-  .page-header {
-    margin-bottom: 2rem;
-    padding: 0 0.5rem;
-  }
-
-  .page-header h1 {
-    font-size: 2.6rem;
-    font-weight: 800;
-    margin-bottom: 0.6rem;
-    line-height: 1.25;
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.12));
-  }
-
-  .page-header p {
-    font-size: 1.2rem;
-    color: var(--text-color);
-    opacity: 0.9;
-    line-height: 1.6;
-  }
-}
-
-@media (max-width: 480px) {
-  .page-container {
-    padding: 1rem 1rem 6rem;
-  }
-
-  .page-header {
-    margin-bottom: 1.8rem;
-  }
-
-  .page-header h1 {
-    font-size: 2.35rem;
-  }
-
-  .page-header p {
-    font-size: 1.1rem;
-    line-height: 1.55;
-  }
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

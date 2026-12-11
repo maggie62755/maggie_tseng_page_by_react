@@ -5,4 +5,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   base: '/maggie_tseng_page_by_react/',
   plugins: [react()],
+  define: {
+    // Shown in the footer as "Last updated", so it never goes stale by hand.
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+  },
 })

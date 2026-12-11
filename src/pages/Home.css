@@ -1,271 +1,274 @@
 /* ========================================
-   Home Container & Layout
+   Hero: the first screen, alone
    ======================================== */
-
-.home-container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  min-height: 100vh;
+.hero {
+  min-height: 100svh;
   display: flex;
   align-items: center;
-  justify-content: center;
+  padding-top: var(--nav-h);
 }
 
-.profile-section {
-  display: flex;
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: center;
-  justify-content: center;
-  gap: 5rem;
-  width: 100%;
+  gap: clamp(32px, 6vw, 96px);
+  padding-block: 48px;
 }
 
-/* ========================================
-   Avatar Section
-   ======================================== */
-
-.avatar-container {
-  flex: 0 0 auto;
+/* The portrait keeps its organic shape: the one soft, hand-made form on the page */
+.hero-photo {
   position: relative;
-  z-index: 10;
-  animation: float 6s ease-in-out infinite;
+  justify-self: center;
+  width: min(100%, 400px);
+  aspect-ratio: 1;
 }
 
-.avatar-image {
-  width: 350px;
-  height: 350px;
-  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-  object-fit: cover;
-  box-shadow: 20px 20px 60px rgba(0, 0, 0, 0.05),
-              -20px -20px 60px rgba(255, 255, 255, 0.8);
-  transition: all 0.5s ease;
-  border: 4px solid rgba(255, 255, 255, 0.5);
-  background: white;
-}
-
-.avatar-image:hover {
-  border-radius: 50%;
-  transform: scale(1.02) rotate(2deg);
-  box-shadow: 20px 20px 60px rgba(224, 122, 95, 0.15),
-              -20px -20px 60px rgba(255, 255, 255, 0.8);
-}
-
-.avatar-placeholder {
-  width: 350px;
-  height: 350px;
-  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-  background: var(--gradient-main);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 20px 20px 60px rgba(224, 122, 95, 0.2);
-  transition: all 0.5s ease;
-  position: relative;
-  overflow: hidden;
-  border: 4px solid rgba(255, 255, 255, 0.5);
-}
-
-.avatar-placeholder:hover {
-  border-radius: 50%;
-  transform: scale(1.02);
-}
-
-.avatar-placeholder span {
-  color: white;
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: 1px;
-}
-
-/* Decorative background blob behind avatar */
-.avatar-container::before {
+.hero-photo::before {
   content: '';
   position: absolute;
-  top: -20px;
-  left: -20px;
-  right: -20px;
-  bottom: -20px;
-  background: var(--gradient-text);
-  z-index: -1;
-  border-radius: 35% 65% 65% 35% / 35% 35% 65% 65%;
-  opacity: 0.1;
-  transform: rotate(-5deg);
-  transition: all 0.5s ease;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 34% 66% 63% 37% / 37% 33% 67% 63%;
+  transform: translate(14px, 14px);
 }
 
-.avatar-container:hover::before {
-  transform: rotate(5deg) scale(1.05);
-}
-
-/* ========================================
-   Intro Text Section
-   ======================================== */
-
-.intro-section {
-  flex: 1;
-  max-width: 600px;
-}
-
-.name {
-  font-size: clamp(3rem, 5vw, 4.5rem);
-  margin: 0 0 0.5rem 0;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  background: var(--gradient-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  display: inline-block;
-}
-
-.title {
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  margin: 0 0 2rem 0;
-  color: var(--text-color);
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.title::after {
-  content: '';
-  height: 2px;
-  width: 60px;
-  background: var(--accent-color-2);
-  display: block;
-}
-
-.description {
-  font-size: 1.15rem;
-  line-height: 1.8;
-  margin-bottom: 1.5rem;
-  color: var(--text-color);
-  opacity: 0.9;
-  max-width: 500px;
-}
-
-/* ========================================
-   Quick Links
-   ======================================== */
-
-.quick-links {
-  display: flex;
-  gap: 1rem;
-  margin-top: 3rem;
-  flex-wrap: wrap;
-}
-
-.quick-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.9rem 2rem;
-  background: white;
-  color: var(--text-color);
-  font-weight: 600;
-  text-decoration: none;
-  border-radius: 50px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-  border: 1px solid rgba(0,0,0,0.05);
+.hero-photo img {
   position: relative;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.quick-link::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0%;
+  width: 100%;
   height: 100%;
-  background: var(--gradient-main);
-  transition: width 0.3s ease;
-  z-index: -1;
-  border-radius: 50px;
+  object-fit: cover;
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+  background: var(--accent-soft);
 }
 
-.quick-link:hover {
-  color: white;
-  transform: translateY(-3px);
-  box-shadow: 0 10px 25px rgba(224, 122, 95, 0.2);
-  border-color: transparent;
+.hero-hello {
+  color: var(--accent-ink);
+  margin-bottom: 8px;
 }
 
-.quick-link:hover::before {
-  width: 100%;
+.hero-name {
+  font-size: clamp(48px, 7vw, 88px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.hero-altname {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.hero-lead {
+  margin-top: 28px;
+  max-width: 30ch;
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+/* The hand-drawn underline, drawn once on load */
+.scribble {
+  position: relative;
+  white-space: nowrap;
+}
+
+.scribble__line {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -10px;
+  width: calc(100% + 4px);
+  height: 14px;
+  overflow: visible;
+}
+
+.scribble__line path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 320;
+  stroke-dashoffset: 0;
+  animation: draw-line 900ms var(--ease-enter) 700ms both;
+}
+
+@keyframes draw-line {
+  from { stroke-dashoffset: 320; }
+  to { stroke-dashoffset: 0; }
+}
+
+.hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+.hero-facts li::before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  margin: -2px 8px 0 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.hero-aside {
+  margin-top: 16px;
+  color: var(--text);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
 }
 
 /* ========================================
-   Responsive Design
+   Entrance: once, on load, in reading order. Pure CSS, so it never depends on script.
    ======================================== */
+.hero-photo,
+.hero-text > * {
+  animation: hero-enter 700ms var(--ease-enter) both;
+}
 
-@media (max-width: 968px) {
-  .home-container {
-    padding: 5rem 1.5rem 2rem;
-    min-height: 100vh;
-  }
+.hero-photo { animation-duration: 900ms; }
+.hero-hello { animation-delay: 80ms; }
+.hero-name { animation-delay: 140ms; }
+.hero-altname { animation-delay: 220ms; }
+.hero-lead { animation-delay: 300ms; }
+.hero-facts { animation-delay: 380ms; }
+.hero-aside { animation-delay: 440ms; }
+.hero-actions { animation-delay: 500ms; }
 
-  .profile-section {
-    flex-direction: column;
-    text-align: center;
-    gap: 2.5rem;
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
-  
-  .avatar-image,
-  .avatar-placeholder {
-    width: 280px;
-    height: 280px;
-  }
-  
-  .intro-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .title {
-    justify-content: center;
-  }
-  
-  .quick-links {
-    justify-content: center;
-    margin-top: 2rem;
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-@media (max-width: 480px) {
-  .home-container {
-    padding: 5rem 1rem 2rem;
+/* Short versions of the facts, used on phones */
+.fact-short {
+  display: none;
+}
+
+/* ========================================
+   Responsive
+   ======================================== */
+@media (max-width: 900px) {
+  .hero {
+    min-height: auto;
   }
 
-  .profile-section {
-    gap: 1.5rem;
+  /* Once the hero is a single column, centre it, as on phones */
+  .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding-block: 40px 64px;
+    text-align: center;
   }
 
-  .avatar-image,
-  .avatar-placeholder {
-    width: 180px;
-    height: 180px;
+  .hero-photo {
+    justify-self: center;
+    width: min(60%, 280px);
   }
 
-  .quick-links {
-    gap: 0.6rem;
-    margin-top: 1.5rem;
-    flex-direction: row;
-    flex-wrap: wrap;
+  .hero-lead {
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+
+  .hero-facts,
+  .hero-actions {
     justify-content: center;
   }
+}
 
-  .quick-link {
-    width: auto;
-    flex: 1 1 calc(50% - 0.6rem);
-    padding: 0.7rem 1rem;
-    font-size: 0.9rem;
+/* ========================================
+   Phone: one centred column, the hero alone on the first screen, clear of the tab bar
+   ======================================== */
+@media (max-width: 767px) {
+  .hero {
+    min-height: 100svh;
+    padding-bottom: calc(var(--tabbar) + 8px);
+  }
+
+  .hero-inner {
+    gap: 24px;
+    padding-block: 16px 24px;
     text-align: center;
+  }
+
+  .hero-photo {
+    justify-self: center;
+    width: clamp(140px, 42vw, 190px);
+  }
+
+  .hero-photo::before {
+    transform: translate(8px, 8px);
+  }
+
+  .hero-hello {
+    margin-bottom: 4px;
+  }
+
+  .hero-name {
+    font-size: clamp(42px, 12vw, 56px);
+  }
+
+  .hero-altname {
+    margin-top: 8px;
+    font-size: 16px;
+  }
+
+  .hero-lead {
+    margin: 20px auto 0;
+    max-width: 22em;
+    font-size: 19px;
+    text-wrap: balance;
+  }
+
+  .hero-facts {
+    justify-content: center;
+    gap: 6px 14px;
+    margin-top: 20px;
+  }
+
+  .fact-long {
+    display: none;
+  }
+
+  .fact-short {
+    display: inline;
+  }
+
+  /* The hobbies line lives in Life; the phone hero stays short */
+  .hero-aside {
+    display: none;
+  }
+
+  .hero-actions {
+    margin-top: 28px;
+    gap: 8px;
+  }
+
+  /* Both actions side by side, the same width */
+  .hero-actions .btn {
+    flex: 1 1 0;
+    padding: 0 12px;
+    white-space: nowrap;
   }
 }
